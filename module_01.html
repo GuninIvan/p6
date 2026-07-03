@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лаборатория 01 — Расчёт длительности (Duration Calculator)</title>
+<style>
+  :root{
+    --ink:#1c2733;
+    --paper:#eef2f0;
+    --line:#c7d0cb;
+    --accent:#0f5c46;      /* инженерный тёмно-зелёный, цвет полевого журнала */
+    --accent-soft:#e3ede8;
+    --warn:#a4451f;
+    --mono:"Consolas","Menlo","Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:Georgia,"Times New Roman",serif;
+    background:
+      linear-gradient(var(--paper),var(--paper)) padding-box,
+      repeating-linear-gradient(0deg,transparent 0 27px,rgba(15,92,70,.07) 27px 28px),
+      repeating-linear-gradient(90deg,transparent 0 27px,rgba(15,92,70,.07) 27px 28px);
+    background-color:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;justify-content:center;
+    padding:32px 16px;
+  }
+  .sheet{
+    width:100%;max-width:640px;
+    background:#fbfcfb;
+    border:1px solid var(--line);
+    border-top:6px solid var(--accent);
+    box-shadow:0 2px 14px rgba(28,39,51,.10);
+    padding:28px 30px 32px;
+  }
+  .stamp{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);
+    border:1px solid var(--accent);display:inline-block;
+    padding:3px 8px;margin-bottom:14px;
+  }
+  h1{font-size:24px;line-height:1.25;font-weight:normal;margin-bottom:6px}
+  .sub{font-size:14px;color:#54636f;margin-bottom:22px}
+  .formula{
+    font-family:var(--mono);font-size:13px;
+    background:var(--accent-soft);border-left:3px solid var(--accent);
+    padding:10px 14px;margin-bottom:24px;color:var(--ink);
+  }
+  form{display:grid;gap:16px}
+  label{display:block;font-size:14px;margin-bottom:5px}
+  label small{color:#54636f}
+  input[type=number]{
+    width:100%;padding:10px 12px;font-size:16px;
+    font-family:var(--mono);
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+  }
+  input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px}
+  button{
+    margin-top:4px;padding:12px;font-size:15px;cursor:pointer;
+    font-family:inherit;
+    background:var(--accent);color:#fff;border:none;
+  }
+  button:hover{background:#0b4938}
+  button:focus-visible{outline:3px solid #1c2733;outline-offset:2px}
+  #msg{font-size:14px;min-height:20px;margin-top:14px}
+  #msg.err{color:var(--warn)}
+  #result{
+    display:none;margin-top:18px;
+    border:1px solid var(--line);border-left:5px solid var(--accent);
+    padding:16px 18px;background:#fff;
+  }
+  #result .big{
+    font-family:var(--mono);font-size:34px;color:var(--accent);
+    line-height:1.1;margin:4px 0 2px;
+  }
+  #result .detail{font-family:var(--mono);font-size:13px;color:#54636f;margin-top:8px;white-space:pre-line}
+  footer{margin-top:26px;font-size:12px;color:#54636f;border-top:1px dashed var(--line);padding-top:12px}
+  @media (prefers-reduced-motion:no-preference){
+    #result{animation:in .25s ease-out}
+    @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <span class="stamp">Модуль 01 · Лист расчёта № 1</span>
+  <h1>Расчёт длительности работы<br>(Duration Calculator)</h1>
+  <p class="sub">ЖК «Меридиан» · Основы планирования (Planning Fundamentals)</p>
+
+  <div class="formula">Duration = Quantity / Productivity / Crews<br>Длительность = Объём / Производительность / Кол-во звеньев</div>
+
+  <form id="calc" novalidate>
+    <div>
+      <label for="qty">Объём (Quantity) <small>— м³, м², т и т.д.</small></label>
+      <input type="number" id="qty" min="0" step="any" placeholder="например, 410" inputmode="decimal">
+    </div>
+    <div>
+      <label for="prod">Производительность звена (Productivity) <small>— ед./смену</small></label>
+      <input type="number" id="prod" min="0" step="any" placeholder="например, 30" inputmode="decimal">
+    </div>
+    <div>
+      <label for="crews">Количество звеньев (Crews)</label>
+      <input type="number" id="crews" min="1" step="1" placeholder="например, 2" inputmode="numeric">
+    </div>
+    <button type="submit">Рассчитать длительность</button>
+  </form>
+
+  <p id="msg" role="alert"></p>
+
+  <section id="result" aria-live="polite">
+    <div>Расчётная длительность (Calculated Duration):</div>
+    <div class="big" id="days"></div>
+    <div id="rounded"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <footer>
+    Округление вверх до целой смены — стандарт планирования: работа не может занять «7,3 смены».
+    Если звеньев больше 3–4 на одном фронте — проверьте реальность размещения (см. Модуль 01, п. 3).
+  </footer>
+</main>
+
+<script>
+(function(){
+  var form=document.getElementById('calc'),
+      msg=document.getElementById('msg'),
+      res=document.getElementById('result');
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var q=parseFloat(document.getElementById('qty').value),
+        p=parseFloat(document.getElementById('prod').value),
+        c=parseFloat(document.getElementById('crews').value);
+
+    msg.textContent=''; msg.className=''; res.style.display='none';
+
+    // Валидация (Validation)
+    if(isNaN(q)||isNaN(p)||isNaN(c)){ return fail('Заполните все три поля числами.'); }
+    if(q<=0){ return fail('Объём (Quantity) должен быть больше нуля.'); }
+    if(p<=0){ return fail('Производительность (Productivity) должна быть больше нуля.'); }
+    if(c<1||c!==Math.floor(c)){ return fail('Количество звеньев (Crews) — целое число не меньше 1.'); }
+
+    var exact=q/p/c,
+        shifts=Math.ceil(exact);
+
+    document.getElementById('days').textContent=shifts+' смен(ы)';
+    document.getElementById('rounded').textContent='Точное значение: '+exact.toFixed(2)+' смены → округлено вверх.';
+    document.getElementById('detail').textContent=
+      'Duration = '+q+' / '+p+' / '+c+' = '+exact.toFixed(2)+
+      '\nПри 5-дневной неделе ≈ '+(shifts/5).toFixed(1)+' раб. недели';
+    res.style.display='block';
+
+    if(c>4){
+      msg.className='err';
+      msg.textContent='Внимание: '+c+' звеньев на одном фронте работ — проверьте, хватает ли фронта (закон убывающей отдачи).';
+    }
+  });
+
+  function fail(t){ msg.className='err'; msg.textContent=t; }
+})();
+</script>
+</body>
+</html>
