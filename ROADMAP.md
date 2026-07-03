@@ -61,8 +61,8 @@ BOQ → Объём (Quantity) → Производительность (Producti
 
 | № | Модуль | Файл | Ключевой результат |
 |---|--------|------|--------------------|
-| 01 | Основы планирования (Planning Fundamentals) | `modules/module_01_planning_fundamentals.md` | Понимание цепочки BOQ → Duration; логика планирования до открытия P6 |
-| 02 | Интерфейс Primavera P6 (P6 Interface) | `modules/module_02_p6_interface.md` | Уверенная навигация: Layouts, Columns, Toolbars, база данных |
+| 01 | Основы планирования (Planning Fundamentals) | [module_01](modules/module_01_planning_fundamentals.md) | Понимание цепочки BOQ → Duration; логика планирования до открытия P6 |
+| 02 | Интерфейс Primavera P6 (P6 Interface) | [module_02](modules/module_02_p6_interface.md) | Уверенная навигация: Layouts, Columns, Toolbars, база данных |
 | 03 | EPS / OBS / WBS | `modules/module_03_eps_obs_wbs.md` | Структура предприятия и декомпозиция ЖК «Меридиан» в WBS |
 | 04 | Работы (Activities) | `modules/module_04_activities.md` | Типы работ, коды, Activity ID, наполнение WBS работами |
 | 05 | Календари (Calendars) | `modules/module_05_calendars.md` | Global / Project / Resource календари; погодные и сменные календари |

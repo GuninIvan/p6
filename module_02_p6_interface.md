@@ -1,3 +1,5 @@
+[← Модуль 01](module_01_planning_fundamentals.md) · [🏠 Оглавление](../README.md) · Модуль 03 *(скоро)*
+
 # Модуль 02. Интерфейс Primavera P6 (P6 Interface)
 
 > **Сквозной проект:** ЖК «Меридиан» — проект `MERID`, созданный в Модуле 01.
@@ -201,4 +203,4 @@ Duration = 410 м³ / 30 м³·смену / 2 звена ≈ 7 смен
 
 ---
 
-**Следующий модуль:** `module_03_eps_obs_wbs.md` — EPS / OBS / WBS.
+**Навигация:** [← Модуль 01](module_01_planning_fundamentals.md) · [🏠 Оглавление](../README.md) · Модуль 03: EPS/OBS/WBS *(в разработке)*
